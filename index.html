@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnectHub — Connect, Share, Belong</title>
+  <link rel="stylesheet" href="main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-icon">⬡</div>
+      <h1>ConnectHub</h1>
+      <p>Your world, connected.</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchAuthTab('register')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-tab" class="auth-form">
+        <div class="form-group">
+          <label>Email or Phone</label>
+          <input type="text" id="login-id" placeholder="you@email.com or +91..." />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary full" onclick="login()">Sign In</button>
+        <p class="auth-alt">Don't have an account? <span onclick="switchAuthTab('register')">Create one</span></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register-tab" class="auth-form hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="reg-fname" placeholder="Alex" />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="reg-lname" placeholder="Doe" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Phone (optional)</label>
+          <input type="tel" id="reg-phone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-user" placeholder="@alexdoe" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Min 6 characters" />
+        </div>
+        <button class="btn-primary full" onclick="register()">Create Account</button>
+        <p class="auth-alt">Already a member? <span onclick="switchAuthTab('login')">Sign in</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-mini">⬡ <span>ConnectHub</span></div>
+      <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+    </div>
+    <div class="user-card" onclick="navigate('profile')">
+      <div class="avatar" id="nav-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="nav-name">You</div>
+        <div class="user-status">🟢 Active now</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="navigate('feed')" data-page="feed">
+        <span class="nav-icon">⊞</span> Feed
+      </a>
+      <a class="nav-item" onclick="navigate('messages')" data-page="messages">
+        <span class="nav-icon">💬</span> Messages
+        <span class="badge" id="msg-badge" style="display:none">0</span>
+      </a>
+      <a class="nav-item" onclick="navigate('friends')" data-page="friends">
+        <span class="nav-icon">👥</span> Friends
+        <span class="badge" id="fr-badge" style="display:none">0</span>
+      </a>
+      <a class="nav-item" onclick="navigate('groups')" data-page="groups">
+        <span class="nav-icon">⬡</span> Groups
+      </a>
+      <a class="nav-item" onclick="navigate('stories')" data-page="stories">
+        <span class="nav-icon">◎</span> Stories
+      </a>
+      <a class="nav-item" onclick="navigate('profile')" data-page="profile">
+        <span class="nav-icon">◉</span> Profile
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-outline-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-search">
+        <span>🔍</span>
+        <input type="text" placeholder="Search people, posts, groups..." id="global-search" oninput="handleSearch()" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="navigate('friends')" title="Friend Requests">
+          👥 <span class="dot" id="fr-dot" style="display:none"></span>
+        </button>
+        <button class="icon-btn" onclick="navigate('messages')" title="Messages">
+          💬 <span class="dot" id="msg-dot" style="display:none"></span>
+        </button>
+        <div class="avatar sm" id="topbar-avatar" onclick="navigate('profile')">A</div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+
+    <!-- FEED PAGE -->
+    <div id="page-feed" class="page active">
+      <div class="page-layout two-col">
+        <div class="feed-main">
+          <!-- Stories Strip -->
+          <div class="stories-strip">
+            <div class="story-add" onclick="navigate('stories')">
+              <div class="story-avatar add">＋</div>
+              <span>Your Story</span>
+            </div>
+            <div id="stories-strip-list"></div>
+          </div>
+
+          <!-- Create Post -->
+          <div class="create-post-card">
+            <div class="avatar md" id="post-avatar">A</div>
+            <div class="post-input-wrap" onclick="openPostModal()">
+              <span id="post-placeholder">What's on your mind, <span id="post-name">friend</span>?</span>
+            </div>
+          </div>
+          <div class="post-type-btns">
+            <button onclick="openPostModal('photo')">📷 Photo</button>
+            <button onclick="openPostModal('feeling')">😊 Feeling</button>
+            <button onclick="openPostModal('poll')">📊 Poll</button>
+          </div>
+
+          <!-- Feed Posts -->
+          <div id="feed-list"></div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="feed-sidebar">
+          <div class="panel">
+            <h3>People You May Know</h3>
+            <div id="suggested-friends"></div>
+          </div>
+          <div class="panel">
+            <h3>Active Now</h3>
+            <div id="active-users"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div id="page-messages" class="page">
+      <div class="messages-layout">
+        <div class="conversations-panel">
+          <div class="panel-header">
+            <h2>Messages</h2>
+            <button class="icon-btn" onclick="openNewChatModal()" title="New Chat">✏️</button>
+          </div>
+          <div class="conv-search">
+            <input type="text" placeholder="Search conversations..." oninput="filterConversations(this.value)" />
+          </div>
+          <div id="conversations-list"></div>
+        </div>
+        <div class="chat-panel" id="chat-panel">
+          <div class="chat-empty" id="chat-empty">
+            <div class="empty-icon">💬</div>
+            <h3>Select a conversation</h3>
+            <p>Choose a friend to start chatting</p>
+            <button class="btn-primary" onclick="openNewChatModal()">Start a Chat</button>
+          </div>
+          <div class="chat-active hidden" id="chat-active">
+            <div class="chat-header">
+              <button class="back-btn" onclick="closeChat()">←</button>
+              <div class="avatar sm" id="chat-avatar">?</div>
+              <div>
+                <div class="chat-name" id="chat-name">—</div>
+                <div class="chat-status" id="chat-status">Active</div>
+              </div>
+              <div class="chat-actions">
+                <button class="icon-btn" title="Voice Call">📞</button>
+                <button class="icon-btn" title="Video Call">🎥</button>
+                <button class="icon-btn" title="Info">ℹ️</button>
+              </div>
+            </div>
+            <div class="messages-area" id="messages-area"></div>
+            <div class="chat-input-bar">
+              <button class="icon-btn" onclick="attachFile()">📎</button>
+              <input type="text" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()" />
+              <button class="icon-btn emoji-btn" onclick="toggleEmoji()">😊</button>
+              <button class="btn-send" onclick="sendMessage()">➤</button>
+            </div>
+            <div class="emoji-panel hidden" id="emoji-panel">
+              😀 😂 😍 🥰 😎 🤩 😭 😤 🔥 ❤️ 👍 🎉 😊 🙌 💯 🤔 😅 🥳 😘 🤗
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRIENDS PAGE -->
+    <div id="page-friends" class="page">
+      <div class="page-inner">
+        <div class="page-header-row">
+          <h2>Friends</h2>
+        </div>
+        <div class="friends-tabs">
+          <button class="tab-btn active" onclick="switchFriendTab('requests')">Requests <span id="req-count"></span></button>
+          <button class="tab-btn" onclick="switchFriendTab('all')">All Friends</button>
+          <button class="tab-btn" onclick="switchFriendTab('add')">Add Friend</button>
+        </div>
+
+        <!-- Requests Tab -->
+        <div id="ftab-requests" class="ftab active">
+          <h3>Friend Requests</h3>
+          <div id="friend-requests-list"></div>
+          <h3 class="mt2">Sent Requests</h3>
+          <div id="sent-requests-list"></div>
+        </div>
+
+        <!-- All Friends Tab -->
+        <div id="ftab-all" class="ftab hidden">
+          <div class="friends-grid" id="all-friends-grid"></div>
+        </div>
+
+        <!-- Add Friend Tab -->
+        <div id="ftab-add" class="ftab hidden">
+          <div class="add-friend-form">
+            <h3>Add by Email or Phone</h3>
+            <div class="form-group">
+              <input type="text" id="add-friend-input" placeholder="Enter email or phone number..." />
+            </div>
+            <button class="btn-primary" onclick="sendFriendRequest()">Send Friend Request</button>
+            <div id="add-friend-result"></div>
+          </div>
+          <div class="discover-section">
+            <h3>People You May Know</h3>
+            <div id="discover-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUPS PAGE -->
+    <div id="page-groups" class="page">
+      <div class="page-inner">
+        <div class="page-header-row">
+          <h2>Groups</h2>
+          <button class="btn-primary sm" onclick="openCreateGroupModal()">+ Create Group</button>
+        </div>
+        <div class="groups-tabs">
+          <button class="tab-btn active" onclick="switchGroupTab('my')">My Groups</button>
+          <button class="tab-btn" onclick="switchGroupTab('discover')">Discover</button>
+        </div>
+        <div id="gtab-my" class="gtab active">
+          <div class="groups-grid" id="my-groups-list"></div>
+        </div>
+        <div id="gtab-discover" class="gtab hidden">
+          <div class="groups-grid" id="discover-groups-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORIES PAGE -->
+    <div id="page-stories" class="page">
+      <div class="page-inner">
+        <div class="page-header-row">
+          <h2>Stories</h2>
+          <button class="btn-primary sm" onclick="openAddStoryModal()">+ Add Story</button>
+        </div>
+        <div id="stories-grid"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div id="page-profile" class="page">
+      <div class="profile-page">
+        <div class="profile-cover">
+          <div class="cover-gradient"></div>
+          <button class="edit-cover-btn">📷 Edit Cover</button>
+        </div>
+        <div class="profile-body">
+          <div class="profile-top">
+            <div class="profile-avatar-wrap">
+              <div class="avatar xl" id="profile-avatar">A</div>
+              <button class="avatar-edit-btn" onclick="changeAvatar()">✏️</button>
+            </div>
+            <div class="profile-info">
+              <h2 id="profile-fullname">Your Name</h2>
+              <p id="profile-username" class="username">@username</p>
+              <p id="profile-bio" class="bio">No bio yet.</p>
+              <div class="profile-stats">
+                <div class="stat"><span id="stat-posts">0</span> Posts</div>
+                <div class="stat"><span id="stat-friends">0</span> Friends</div>
+                <div class="stat"><span id="stat-groups">0</span> Groups</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-edit-form panel">
+            <h3>Edit Profile</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="edit-fname" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="edit-lname" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="edit-username" />
+            </div>
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea id="edit-bio" rows="3" placeholder="Write something about yourself..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="edit-location" placeholder="City, Country" />
+            </div>
+            <div class="form-group">
+              <label>Website</label>
+              <input type="url" id="edit-website" placeholder="https://..." />
+            </div>
+            <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+          </div>
+
+          <div class="panel">
+            <h3>My Posts</h3>
+            <div id="my-posts-grid" class="posts-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+
+  <!-- Post Modal -->
+  <div class="modal" id="post-modal">
+    <div class="modal-header">
+      <h3>Create Post</h3>
+      <button onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="post-composer">
+        <div class="avatar md" id="composer-avatar">A</div>
+        <div>
+          <div class="composer-name" id="composer-name">You</div>
+          <select id="post-privacy">
+            <option>🌍 Everyone</option>
+            <option>👥 Friends only</option>
+            <option>🔒 Only me</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="post-text" placeholder="What's on your mind?" rows="5"></textarea>
+      <div id="post-media-preview"></div>
+      <div class="post-modal-actions">
+        <label class="icon-btn" for="post-img-input">📷 Photo</label>
+        <input type="file" id="post-img-input" accept="image/*" onchange="previewPostImage(event)" style="display:none" />
+        <button class="icon-btn" onclick="addFeeling()">😊 Feeling</button>
+        <button class="icon-btn" onclick="addLocation()">📍 Location</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary full" onclick="submitPost()">Post</button>
+    </div>
+  </div>
+
+  <!-- New Chat Modal -->
+  <div class="modal hidden" id="new-chat-modal">
+    <div class="modal-header">
+      <h3>New Message</h3>
+      <button onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" placeholder="Search friends..." id="chat-search-input" oninput="filterChatSearch(this.value)" />
+      <div id="chat-friend-list"></div>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal hidden" id="create-group-modal">
+    <div class="modal-header">
+      <h3>Create Group</h3>
+      <button onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Group Name</label>
+        <input type="text" id="group-name-input" placeholder="e.g. Photography Club" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="group-desc-input" rows="3" placeholder="What is this group about?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Privacy</label>
+        <select id="group-privacy-input">
+          <option>🌍 Public</option>
+          <option>🔒 Private</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Add Members</label>
+        <input type="text" id="group-members-input" placeholder="Search friends to add..." oninput="filterGroupMembers(this.value)" />
+        <div id="group-member-list"></div>
+        <div id="selected-members"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary full" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+
+  <!-- Add Story Modal -->
+  <div class="modal hidden" id="add-story-modal">
+    <div class="modal-header">
+      <h3>Add to Story</h3>
+      <button onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="story-type-select">
+        <button class="story-type active" onclick="setStoryType('text',this)">📝 Text</button>
+        <button class="story-type" onclick="setStoryType('photo',this)">📷 Photo</button>
+      </div>
+      <div id="story-text-input">
+        <textarea id="story-text" rows="5" placeholder="Write your story..."></textarea>
+        <div class="story-bg-picker">
+          <label>Background:</label>
+          <div class="bg-options">
+            <div class="bg-opt" style="background:#6C5CE7" onclick="setStoryBg('#6C5CE7')"></div>
+            <div class="bg-opt" style="background:#00B894" onclick="setStoryBg('#00B894')"></div>
+            <div class="bg-opt" style="background:#E17055" onclick="setStoryBg('#E17055')"></div>
+            <div class="bg-opt" style="background:#0984E3" onclick="setStoryBg('#0984E3')"></div>
+            <div class="bg-opt" style="background:#FDCB6E" onclick="setStoryBg('#FDCB6E')"></div>
+          </div>
+        </div>
+      </div>
+      <div id="story-photo-input" style="display:none">
+        <label class="upload-area" for="story-img">
+          <span>📷 Click to upload photo</span>
+          <input type="file" id="story-img" accept="image/*" onchange="previewStoryImage(event)" style="display:none" />
+        </label>
+        <div id="story-img-preview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary full" onclick="submitStory()">Share Story</button>
+    </div>
+  </div>
+
+  <!-- Story Viewer Modal -->
+  <div class="modal story-viewer hidden" id="story-viewer-modal">
+    <button class="story-close" onclick="closeAllModals()">✕</button>
+    <div class="story-progress" id="story-progress"></div>
+    <div class="story-content" id="story-view-content"></div>
+    <div class="story-nav">
+      <button onclick="prevStory()">‹</button>
+      <button onclick="nextStory()">›</button>
+    </div>
+    <div class="story-info" id="story-view-info"></div>
+  </div>
+
+  <!-- Group Chat Modal -->
+  <div class="modal group-chat-modal hidden" id="group-chat-modal">
+    <div class="chat-header">
+      <button onclick="closeAllModals()">←</button>
+      <div class="avatar sm group" id="gc-avatar">⬡</div>
+      <div>
+        <div class="chat-name" id="gc-name">Group</div>
+        <div class="chat-status" id="gc-members">0 members</div>
+      </div>
+      <div class="chat-actions">
+        <button class="icon-btn" onclick="showGroupInfo()">ℹ️</button>
+      </div>
+    </div>
+    <div class="messages-area" id="gc-messages-area"></div>
+    <div class="chat-input-bar">
+      <input type="text" id="gc-msg-input" placeholder="Message group..." onkeydown="if(event.key==='Enter')sendGroupMessage()" />
+      <button class="btn-send" onclick="sendGroupMessage()">➤</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
